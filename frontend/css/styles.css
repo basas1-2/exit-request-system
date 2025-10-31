@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+:root{--bg:#ffffff;--muted:#4b5563;--accent:#16a34a;--accent2:#22c55e}
+*{box-sizing:border-box}body{font-family:Inter,system-ui,Arial;margin:0;background:var(--bg);color:#07122b}
+.container{max-width:980px;margin:0 auto;padding:20px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-weight:800;color:var(--accent);font-size:20px}
+.card{background:#fff;padding:18px;border-radius:12px;border:1px solid #e6f3ea}
+.input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #eaf6ef;background:#fbfffb}
+.btn{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+.small-muted{color:var(--muted);font-size:13px}
+.requests .req{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:1px solid #f0fbf6;margin-bottom:8px}
+.qr{width:140px;height:140px;border:1px solid #eef9f2;border-radius:8px;object-fit:cover}
+.badge{padding:6px 8px;border-radius:8px;font-weight:700;color:#fff}
+.badge.pending{background:#f59e0b}
+.badge.approved{background:#10b981}
+.badge.rejected{background:#ef4444}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;justify-content:center}
+.nav-inner{width:100%;max-width:640px;background:rgba(255,255,255,0.96);border-radius:28px;padding:10px;display:flex;justify-content:space-around;box-shadow:0 12px 40px rgba(2,6,23,0.06)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);cursor:pointer}
+.footer-space{height:96px}
+@media (max-width:880px){ .nav-inner{padding:12px} }

@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Contact</title><link rel="stylesheet" href="css/styles.css"/></head><body>
+<div class="container"><div class="card" style="max-width:700px;margin:18px auto"><h3>Contact Admin</h3><div style="margin-top:8px"><input id="name" class="input" placeholder="Your name"/></div><div style="margin-top:8px"><input id="email" class="input" placeholder="Your email"/></div><div style="margin-top:8px"><textarea id="message" class="input" rows="5" placeholder="Message"></textarea></div><div style="margin-top:12px"><button id="send" class="btn">Send Message</button></div><div id="status" style="margin-top:10px" class="small-muted"></div></div></div>
+<div class="bottom-nav"><div class="nav-inner"><div class="nav-item" onclick="location.href='/'">Home</div><div class="nav-item" onclick="location.href='/contact.html'">Contact</div><div class="nav-item" onclick="location.href='/about.html'">About</div></div></div><div class="footer-space"></div>
+<script>
+const API = window.location.origin + '/api';
+document.getElementById('send').onclick = async ()=>{
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const message = document.getElementById('message').value.trim();
+  if(!name || !email || !message) return alert('Please fill all fields');
+  const r = await fetch(API + '/contact', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ name, email, message }) });
+  const d = await r.json();
+  if(r.ok){ document.getElementById('status').innerText = 'Message sent — admin will be notified.'; document.getElementById('name').value=''; document.getElementById('email').value=''; document.getElementById('message').value=''; }
+  else document.getElementById('status').innerText = (d && d.error) ? d.error : 'Error sending message';
+}
+</script>
+</body></html>
