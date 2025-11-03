@@ -117,7 +117,19 @@ router.get('/export', auth, async (req,res)=>{
   if(req.user.role !== 'admin') return res.status(403).json({error:'Only admin'});
   try{
     const rows = await Request.find({ status:'approved' }).populate('user_id','name email');
-    const data = rows.map(r=>({ id:r._id.toString(), student_name: r.user_id.name, student_email: r.user_id.email, reason: r.reason, exit_time: r.exit_time, qr_url: r.qr_url, created_at: r.created_at }));
+    
+    // 💡 THE FIX: Use optional chaining to safely access user properties
+    const data = rows.map(r=>({ 
+        id:r._id.toString(), 
+        // Use r.user_id?.name || 'Unknown' to prevent crashing if user_id is null/unpopulated
+        student_name: r.user_id?.name || 'Unknown', 
+        student_email: r.user_id?.email || '', 
+        reason: r.reason, 
+        exit_time: r.exit_time, 
+        qr_url: r.qr_url, 
+        created_at: r.created_at 
+    }));
+    
     const fields = ['id','student_name','student_email','reason','exit_time','qr_url','created_at'];
     const parser = new Parser({ fields });
     const csv = parser.parse(data);
@@ -130,4 +142,4 @@ router.get('/export', auth, async (req,res)=>{
   }
 });
 
-export default router;
+export default router; 

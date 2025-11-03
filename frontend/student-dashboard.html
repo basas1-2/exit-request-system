@@ -4,11 +4,78 @@
 <div style="margin-top:12px" class="card"><h3>Your Requests</h3><div id="list" class="requests"><div class="small-muted">Loading...</div></div></div></div>
 <div class="bottom-nav"><div class="nav-inner"><div class="nav-item" onclick="location.href='/'">Home</div><div class="nav-item" onclick="location.href='/contact.html'">Contact</div><div class="nav-item" onclick="location.href='/about.html'">About</div></div></div><div class="footer-space"></div>
 <script>
-const API = window.location.origin + '/api'; let token = localStorage.getItem('token'); if(!token) location.href='/login.html';
-document.getElementById('logout').onclick = ()=>{ localStorage.removeItem('token'); location.href='/login.html'; }
-async function loadProfile(){ const r=await fetch(API+'/auth/profile',{ headers:{ 'Authorization':'Bearer '+token }}); if(!r.ok){ localStorage.removeItem('token'); location.href='/login.html'; return; } const u=await r.json(); document.getElementById('list').innerHTML = '<div class="small-muted">Loading requests...</div>'; }
-async function loadReqs(){ const r=await fetch(API+'/requests/my',{ headers:{ 'Authorization':'Bearer '+token }}); const rows = await r.json(); if(!Array.isArray(rows)||rows.length===0){ document.getElementById('list').innerHTML = '<div class="small-muted">No requests yet</div>'; return; } document.getElementById('list').innerHTML = rows.map(r=>`<div class='req'><div><b>${r.reason}</b><div class='small-muted'>${new Date(r.created_at).toLocaleString()}</div><div style='margin-top:6px'>Status: <span class='badge ${r.status}'>${r.status}</span></div></div><div>${r.qr_url?'<img src="'+r.qr_url+'" class="qr"/><div style="margin-top:8px"><a href="'+r.qr_url+'" download="qr_'+r._id+'.png'+'" class="btn" style="background:#06b6d4">Download QR</a></div>':''}</div></div>`).join(''); }
-document.getElementById('apply').onclick = async ()=>{ const exit_time=document.getElementById('exit_time').value.trim(); const reason=document.getElementById('reason').value.trim(); if(!exit_time||!reason) return alert('Fill fields'); const r=await fetch(API+'/requests',{ method:'POST', headers:{ 'Content-Type':'application/json','Authorization':'Bearer '+token }, body: JSON.stringify({ exit_time, reason }) }); const d=await r.json(); if(r.ok){ alert('Submitted'); document.getElementById('reason').value=''; document.getElementById('exit_time').value=''; loadReqs(); } else alert((d && d.error)?d.error:JSON.stringify(d)); }
-loadProfile(); loadReqs();
-</script>
+    const API = window.location.origin + '/api'; 
+    let token = localStorage.getItem('token'); 
+    
+    if(!token) location.href='/login.html';
+    
+    document.getElementById('logout').onclick = ()=>{ 
+        localStorage.removeItem('token'); 
+        location.href='/login.html'; 
+    }
+    
+    async function loadProfile(){ 
+        const r=await fetch(API+'/auth/profile',{ headers:{ 'Authorization':'Bearer '+token }}); 
+        if(!r.ok){ 
+            localStorage.removeItem('token'); 
+            location.href='/login.html'; 
+            return; 
+        } 
+        // const u=await r.json(); 
+        // ❌ REMOVED: document.getElementById('list').innerHTML = '<div class="small-muted">Loading requests...</div>'; 
+        // We rely on loadReqs() to handle the list loading completely.
+    }
+    
+    async function loadReqs(){ 
+        const r=await fetch(API+'/requests/my',{ headers:{ 'Authorization':'Bearer '+token }}); 
+        const rows = await r.json(); 
+        const listElement = document.getElementById('list');
+        
+        if(!Array.isArray(rows)||rows.length===0){ 
+            listElement.innerHTML = '<div class="small-muted">No requests yet</div>'; 
+            return; 
+        } 
+        
+        listElement.innerHTML = rows.map(r=>
+            `<div class='req'>
+                <div>
+                    <b>${r.reason}</b>
+                    <div class='small-muted'>${new Date(r.created_at).toLocaleString()}</div>
+                    <div style='margin-top:6px'>Status: <span class='badge ${r.status}'>${r.status}</span></div>
+                </div>
+                <div>
+                    ${r.qr_url ? '<img src="'+r.qr_url+'" class="qr"/><div style="margin-top:8px"><a href="'+r.qr_url+'" download="qr_'+r._id+'.png'+'" class="btn" style="background:#06b6d4">Download QR</a></div>':''}
+                </div>
+            </div>`
+        ).join(''); 
+    }
+    
+    document.getElementById('apply').onclick = async ()=>{ 
+        const exit_time=document.getElementById('exit_time').value.trim(); 
+        const reason=document.getElementById('reason').value.trim(); 
+        
+        if(!exit_time||!reason) return alert('Fill fields'); 
+        
+        const r=await fetch(API+'/requests',{ 
+            method:'POST', 
+            headers:{ 'Content-Type':'application/json','Authorization':'Bearer '+token }, 
+            body: JSON.stringify({ exit_time, reason }) 
+        }); 
+        
+        const d=await r.json(); 
+        
+        if(r.ok){ 
+            alert('Submitted'); 
+            document.getElementById('reason').value=''; 
+            document.getElementById('exit_time').value=''; 
+            loadReqs(); 
+        } else {
+            alert((d && d.error)?d.error:JSON.stringify(d)); 
+        }
+    }
+    
+    // Ensure both functions are called on initial load
+    loadProfile(); 
+    loadReqs();
+    </script>
 </body></html>
